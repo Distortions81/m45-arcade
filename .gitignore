@@ -1,0 +1,9 @@
+/genesis/tools
+/genesis/*/build/
+/genesis/*/release/
+__pycache__/
+*.pyc
+*.log
+*.sav
+*.state
+.DS_Store
