@@ -1,6 +1,6 @@
 # M45 Arcade
 
-Two original homebrew games for the **Sega Genesis / Mega Drive**. Each fits in a 256 KiB ROM and plays with a three-button controller. Both have a built-in demo, an FM soundtrack and a cartridge test.
+Three original homebrew games for the **Sega Genesis / Mega Drive**. All three use a three-button controller and include a demo, an FM soundtrack and a cartridge test. Starbreak and Ionwake are available as 256 KiB downloads. [Moonshift](genesis/moonshift/) is available to build from source.
 
 | 01 · Starbreak | 02 · Ionwake |
 | --- | --- |
@@ -9,18 +9,25 @@ Two original homebrew games for the **Sega Genesis / Mega Drive**. Each fits in 
 | ![The paddle and gold star targets over Jade Twin](docs/images/starbreak-play.png) | ![Courier 07 facing Mariner above the ice field](docs/images/ionwake-play.png) |
 | [Download ROM](https://github.com/Distortions81/m45-arcade/releases/download/v1.0.0/starbreak.bin) · [Controls](genesis/starbreak/) · [Gameplay video](https://github.com/Distortions81/m45-arcade/releases/download/v1.0.0/Starbreak.mp4) | [Download ROM](https://github.com/Distortions81/m45-arcade/releases/download/v1.0.0/ionwake.bin) · [Flight manual](docs/print/Ionwake-Field-Guide.pdf) · [48-second preview](https://github.com/Distortions81/m45-arcade/releases/download/v1.0.0/Ionwake.mp4) |
 
+## 03 · [Moonshift](genesis/moonshift/)
+
+The last train never came. Fly Lark 03 through eight lunar valleys, pick up the night shift and carry them home. Each valley holds one note of [a song](genesis/moonshift/MUSIC.md). Build the 1 MiB playtest with the commands below.
+
+[Flight controls](genesis/moonshift/#first-flight) · [Unofficial lyrics](genesis/moonshift/lyrics/) · [Test results](genesis/moonshift/TESTS.md)
+
 ## Play
 
-Open a ROM in [BlastEm](https://www.retrodev.com/blastem/) or copy it to a compatible flash cartridge. At either title screen, press **Start** to play, **A** for the guide, **B** for a demo or **Down** for the cartridge check. In BlastEm the default keys are Enter, A, S and the down arrow.
+Open a ROM in [BlastEm](https://www.retrodev.com/blastem/) or copy it to a compatible flash cartridge. In Starbreak and Ionwake, press **Start** to play, **A** for the guide, **B** for a demo or **Down** for the cartridge check. In BlastEm the default keys are Enter, A, S and the down arrow.
 
 - **Starbreak** · Move with Left and Right. Launch with A. Hold B to catch the ball, tap Up or Down to adjust the angle and release B to fire.
 - **Ionwake** · Move with the D-pad. Hold A for fast flight or B for focused fire. Tap C when the meter turns gold to release a pulse. Each rescued crew joins the final flyover.
+- **Moonshift** · Hold A to lift. Hold B with Left or Right to cruise, release the direction to brake, then hold C over the pad to land. Press B on Start Game to watch the demo. In BlastEm, A, S and D map to the three pad buttons.
 
-[All downloads and checksums](https://github.com/Distortions81/m45-arcade/releases/tag/v1.0.0) include standalone source bundles, both EPROM byte orders, gameplay recordings and print files. Use the ordinary ROMs above for emulation.
+[Starbreak and Ionwake downloads and checksums](https://github.com/Distortions81/m45-arcade/releases/tag/v1.0.0) include standalone source bundles, both EPROM byte orders, gameplay recordings and print files. Use the ordinary ROMs above for emulation.
 
 ## From a one-hour challenge to two cartridges
 
-Distortions81 and OpenAI Codex made these games in two one-hour challenges. The first brief was wide open. Make something fun that would fit on an M27C322 and run on a real Genesis. Starbreak earned a permanent spot on the first chip after a playtest on a Samsung CRT.
+Distortions81 and OpenAI Codex made the first two games in two one-hour challenges. The first brief was wide open. Make something fun that would fit on an M27C322 and run on a real Genesis. Starbreak earned a permanent spot on the first chip after a playtest on a Samsung CRT.
 
 The next chip went to a side-scrolling shooter. Ionwake kept the startup code and build tools, then added scrolling landscapes, mechanical guardians and Mica, the harbor radio operator. The little gaps in the lettering on the second chip came from the thermal label printer.
 
@@ -46,9 +53,17 @@ make -C genesis/ionwake run
 
 Use `make -C genesis/starbreak run` to play Starbreak. See the [Starbreak tests](genesis/starbreak/TESTS.md) and [Ionwake tests](genesis/ionwake/TESTS.md) for the host simulations, BlastEm checks and Nuked-MD tests.
 
+For the Moonshift playtest, run these commands from the repository root.
+
+```sh
+bash genesis/moonshift/setup.sh
+make -C genesis/moonshift playrom test rendercheck
+genesis/tools/blastem64-1.0.0/blastem genesis/moonshift/build/moonshift-playtest.bin
+```
+
 ## Physical copies
 
-Both games use a linear cartridge with no save RAM. The release includes 4 MiB M27C322 images in high-byte-first and low-byte-first order. Choose one to match the programmer and board wiring. The tested T56 and MiniPro setup used the **LE** image with no further swap.
+Starbreak and Ionwake use a linear cartridge with no save RAM. The release includes 4 MiB M27C322 images in high-byte-first and low-byte-first order. Choose one to match the programmer and board wiring. The tested T56 and MiniPro setup used the **LE** image with no further swap.
 
 | Cartridge | Expected on-console checksum | Image hashes |
 | --- | --- | --- |
