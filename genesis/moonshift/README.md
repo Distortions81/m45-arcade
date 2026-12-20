@@ -9,18 +9,30 @@ the harbor operator from Ionwake, is on the radio.
 
 ## First flight
 
-Run `make playrom` and open `build/moonshift-playtest.bin` in BlastEm.
-The packaged release uses `moonshift.bin` and supports a linear Genesis cartridge.
 Plug a three-button controller into port one. Press Left to select Cadet,
-then Start. Each of the three opening captions stays up for seven seconds.
-The skip prompt appears after four seconds. Tap A or Start at any time to
-go straight to the briefing. In BlastEm, Enter is Start. Use S for the
-Genesis B button. The B key toggles the VDP plane viewer.
+then Start. Each opening caption stays up for seven seconds. Tap A or Start
+to skip the opening.
+
+**Flight School.** Mica walks you through a practice crossing. The ship
+waits between moves. Press **Start** to pause and see the controls.
+Press Start again or B to resume. To skip, choose Skip Training and
+press Start. After landing, press A to repeat or Start to fly. To train
+again later, choose Guide at the title and press C.
+
+Try Right alone and let go. The nose banks, then straightens. Now hold
+**B + Right**. The ship holds a steady tilt and height as it flies across.
+Release Right and keep B held to brake. Switch to C over the gold pad
+and hold it through touchdown. In the valley, gravity and momentum keep
+acting between moves.
+
+**On the pad or in flight**, press **Start**, then **C** to check the
+controls. B goes back to the pause menu. Press B again to resume.
+
 Use Up and Down to select Start Game, Guide, Demo, Radio, Art or Test.
 Left and Right change difficulty on Start Game and move across the
 other choices. Confirm with Start or A. Leave Start Game highlighted
 to see First Light after 20 seconds. Choose Demo for the entire story,
-including the ending. B (S in BlastEm) on Start Game also starts the tour.
+including the ending. B on Start Game also starts the tour.
 A fresh button press leaves the demo.
 
 Watch the gold button above the demo ship. On First Light, lift with A,
@@ -31,29 +43,28 @@ with all buttons released.
 
 The demo pilot holds each button and direction combination for at least
 24 frames, including releases. Watch the second launch for a manual bank
-with A and Right. For a steady, shallow cruising angle, hold B and a direction
-(S and an arrow in BlastEm). Up fires the main engine just like A.
+with A and Right. For a steady, shallow cruise, hold B and a direction.
 
-| Pad | BlastEm | What happens |
-| --- | --- | --- |
-| A or Up | A or Up | Lift. Hold to climb in the direction of the nose. |
-| Left / Right | Arrows | Bank. Release to rotate upright. Momentum stays with you. |
-| B | S | Hover. Add Left or Right for level cruise. Back in menus. |
-| C | D | Land. Let go of the arrows and hold over a pad through touchdown. |
-| Start | Enter | Confirm a choice, pause or advance a finished line. |
-| Paused | Up / Down | Choose Resume Flight, Star Log, Music or End Flight. Enter confirms. |
-| Paused | Left / Right | On Music, adjust the four bars. At zero, only effects and voices play. |
-| Star Log | Left / Right | Choose a valley. A or D plays its recovered note. S returns. |
+| Controller | What happens |
+| --- | --- |
+| A or Up | Lift. Hold to climb in the direction of the nose. |
+| Left / Right | Bank. Release to rotate upright. Momentum stays with you. |
+| B | Brake and hover. Add Left or Right to cruise. Back in menus. |
+| C | Release the D-pad and hold C over a pad through touchdown. |
+| Start | Confirm a choice, pause or advance a finished line. |
+| Up / Down while paused | Choose Resume Flight, Star Log, Music or End Flight. Start confirms. |
+| C in the pause menu | View controls. B or C returns to the menu. |
+| Left / Right in Star Log | Choose a valley. A or C plays its recovered note. B returns. |
 
-**Music.** Pause with Enter and press Down twice. Left lowers the score,
-Right raises it, and S returns to the flight. C in the radio room switches
-the music off or restores the previous level.
+**Music.** Press Start and then Down twice. Left lowers the music volume,
+Right raises it, and B returns to flight. At zero, voices and effects still
+play. C in the radio room switches the music off or restores the previous level.
 
 **First pickup.** Mica introduces the two crew members at each stop. During radio dialogue, A or
 Start reveals the whole line. Press again to act. Start leaves the Lark
 on its pad after the briefing. Hold A for about a third of a second to
-lift, then hold B and Right to cruise. Over the gold pad, let go of the
-arrows and **hold C to land**. Watch for C LAND beneath the ship. Gold
+lift, then hold B and Right to cruise. Over the gold pad, release the
+D-pad and **hold C to land**. Watch for C LAND beneath the ship. Gold
 glints in the brackets signal a soft approach. Every pad refills the tank.
 
 **In flight.** The valley scrolls to the bottom of the screen. Watch the ship
@@ -155,7 +166,7 @@ For day-to-day changes, `make playrom` writes the standalone
 `build/moonshift-playtest.bin` without updating the cartridge images or
 release folder. Use `make test` or `make rendercheck` for focused checks.
 
-Run `make playtest` and `make paltest` for BlastEm input and frame checks.
+Run `make playtest` and `make paltest` for controller input and frame checks.
 Use `make idletest` for the short unattended reel.
 Use `MOON_ROM=build/moonshift-m27c322-be.bin make chiptest` for Nuked-MD.
 Those targets require Xvfb, xauth, xwininfo, XTest and ImageMagick.

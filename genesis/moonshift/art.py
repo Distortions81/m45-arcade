@@ -953,20 +953,20 @@ def backdrop(name,caption,footer=None):
     return im,a,d
 
 def panel(name,b,a):scene(name,b,a,[titlepal,hull,hull,pilot])
-b,a,d=backdrop('GUIDE','LARK 03   /   FLIGHT SCHOOL','A  NOTES   START  PLAY   B  BACK')
+b,a,d=backdrop('GUIDE','LARK 03   /   FLIGHT SCHOOL','A NOTES  C TRAIN  B BACK  START GO')
 for i,(button,s) in enumerate([
     ('A / UP','LAUNCH AND THRUST'),
     ('L / R','TILT   RELEASE TO LEVEL'),
     ('B','BRAKE AND HOVER'),
-    ('B + L/R','CRUISE AT THIS HEIGHT'),
-    ('HOLD C','LAND   RELEASE THE ARROWS'),
+    ('B + L/R','HOLD TILT AND HEIGHT'),
+    ('HOLD C','LAND   RELEASE THE D-PAD'),
     ('START','PAUSE AND OPTIONS')]):
     label(a,37+i*14,button,13,29);label(a,37+i*14,s,7,103)
 line(d,4,28,119,291,119)
 for j,msg in enumerate(['LAND SLOW AND LEVEL FOR FUEL.','PICK UP ONE OR BOTH MINERS.','RETURN TO THE BLUE H PAD.','BRING ALL 16 HOME.']):
     label(a,128+14*j,msg,[7,11,13,7][j])
 panel('GUIDE',b,a)
-b,a,d=backdrop('GUIDE2','NIGHT SHIFT   /   FIELD NOTES','A  CONTROLS     B  BACK')
+b,a,d=backdrop('GUIDE2','NIGHT SHIFT   /   FIELD NOTES','A PAD   C TRAIN  B BACK  START GO')
 for y,msg,c in [
  (37,'THE MINERS SANG ON THE RAIL HOME.',7),
  (50,'EACH VALLEY KEPT A NOTE.',7),
@@ -1229,6 +1229,27 @@ for x in (45,223):
     for k in range(13):line(d,4 if k%4 else 13,x+k*4,160,x+k*4,164 if k%4 else 168)
 scene('CALLS',b,a,[titlepal,hull,hull,pilot],props=[
     ('CONTACT'+str(i),crew_portrait(i)) for i in range(16)])
+# Flight school uses the real home and first landing pad coordinates.
+b,d=sky(0,320,155)
+planet(b,170,112,24,0,True)
+ridge(b,0,166,320)
+a,d=box(320,224)
+rect(d,1,0,0,319,57)
+rect(d,1,0,181,319,223)
+for y in (57,181):
+    line(d,12,10,y,309,y)
+    for x in (10,305):line(d,14,x,y,x+4,y)
+for i,(x,y,r) in enumerate(world.zones[0][2][:2]):
+    for side in (-1,1):
+        col=x+side*(r-6)
+        rect(d,2,col-3,y,col+3,180)
+        line(d,5,col-1,y,col-1,180)
+    landing(a,x,y,r,i)
+for x in (12,307):
+    line(d,3,x,65,x,155)
+    for y in range(67,156,8):
+        line(d,6 if y%32==3 else 4,x,y,x+(4 if x<160 else -4),y)
+scene('SCHOOL',b,a,[skies[0],rocks[0],hull,pilot])
 define('SCENES','{'+','.join(map(str,scenes))+'}')
 define('CAB_DATA',len(raw)//2)
 for i in range(7):

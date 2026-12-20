@@ -1,6 +1,34 @@
 # Moonshift verification record
 
-## Current playtest 2288
+## Current playtest 2998
+
+- Flight School uses Start for pause and shows the controls immediately.
+  Down alone leaves the lesson running. A 45-second pause held the ship's
+  position, speed and tilt. Resume, Skip Training and Back to Guide passed.
+- Dock and flight pause menus show controls on C. Host tests confirmed
+  the pause selection, clock and fuel survived opening and closing the card.
+- Both NTSC and PAL input runs passed in BlastEm, including the controls
+  screens and the return to flight. The recorded tutorial reached the first
+  briefing. Nuked-MD passed the title and stereo checks.
+- Renderer checks passed for 167,714 frames, stress tests for 2.5 million
+  frames, and geometry checks for all eight valleys and 21 scene palettes.
+
+## Previous playtest 8DC0
+
+- Flight School runs between the opening and the first mission. Host tests
+  completed the lesson on all three difficulties at 50 and 60 Hz, including
+  a 45-second wait, a held opening skip, retry, skip and replay from Guide.
+- Right alone reached full bank and releasing it returned the ship upright.
+  B with Right held the cruise angle at 10 internal units with zero vertical
+  speed. B braked and C captured the first pad. No score or lives were spent.
+- Both demos bypassed training. The 24-flight routes and controller limits
+  remained unchanged. Renderer tests covered 167,686 frames. All 21 scene
+  palette ramps and the eight valley collision profiles passed.
+- BlastEm passed the NTSC and PAL input suites. A recorded BlastEm run
+  completed all seven steps and reached the first mission briefing.
+  Nuked-MD matched the title twice by frame 13 and confirmed stereo output.
+
+## Previous playtest 2288
 
 Run `make playrom test rendercheck` to build the 1 MiB ROM at
 `build/moonshift-playtest.bin` and exercise the controls and renderer.

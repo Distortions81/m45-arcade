@@ -3,7 +3,7 @@
 #include <stdio.h>
 static void press(Game *g,u8 key){game_step(g,key);game_step(g,0);}
 static void setup(Game *g,int mode,int level){
-    game_init(g);g->mode=mode;
+    game_init(g);g->mode=mode;g->taught=1;
     press(g,START);assert(g->state==INTRO);g->stage=level;
     press(g,START);assert(g->state==BRIEF);
     press(g,START);assert(g->state==BRIEF&&!speaking(g));
@@ -39,7 +39,9 @@ static void menu_test(void){
     assert(g.cursor==1);
     game_step(&g,0);press(&g,UP);assert(!g.cursor);
     setup(&g,PILOT,0);
-    press(&g,START);press(&g,UP);assert(g.cursor==3);
+    press(&g,START);press(&g,C);assert(g.controls_open&&g.resume==DOCK);
+    press(&g,B);assert(!g.controls_open&&g.state==PAUSE);
+    press(&g,UP);assert(g.cursor==3);
     press(&g,DOWN);assert(!g.cursor);
     press(&g,LEFT);assert(!g.mute&&g.mix==3);
     press(&g,DOWN);press(&g,DOWN);assert(g.cursor==2);
@@ -65,7 +67,10 @@ static void flight_test(void){
     int x=g.x,clock=g.clock,f=g.fuel;
     press(&g,START);skip(&g,73);
     assert(g.state==PAUSE&&clock==g.clock&&f==g.fuel&&x==g.x);
-    press(&g,DOWN);press(&g,START);assert(g.book);press(&g,LEFT);assert(g.page==7);
+    press(&g,DOWN);press(&g,C);assert(g.controls_open&&g.resume==FLIGHT);
+    press(&g,DOWN);skip(&g,300);press(&g,C);
+    assert(g.cursor==1&&!g.controls_open&&g.state==PAUSE&&clock==g.clock&&f==g.fuel&&x==g.x);
+    press(&g,START);assert(g.book);press(&g,LEFT);assert(g.page==7);
     press(&g,B);press(&g,DOWN);for(int n=0;n<3;n++)press(&g,LEFT);assert(g.mute);press(&g,B);
     assert(g.state==FLIGHT&&g.clock!=clock);
     g.x=region(0)->star[0]*256;g.y=region(0)->star[1]*256;
@@ -274,7 +279,7 @@ static void furnace(void){
    the stream, collect the note and make both soft landings. */
 static void beat_the_pour(int reverse){
     Game g;
-    game_init(&g);press(&g,START);g.stage=5;press(&g,START);
+    game_init(&g);g.taught=1;press(&g,START);g.stage=5;press(&g,START);
     skip(&g,180);
     int t=0,clearance=0;
     while(g.state!=REPORT&&t<1800){
@@ -330,15 +335,67 @@ static void opening(void){
                 Game skip=g;
                 if(skip.previous&buttons[i])continue;
                 game_step(&skip,buttons[i]);
-                assert(skip.state==BRIEF&&!skip.stage);
+                assert(skip.state==SCHOOL&&!skip.stage);
                 game_step(&skip,buttons[i]);
-                assert(skip.state==BRIEF);
+                assert(skip.state==SCHOOL&&skip.lesson==TRY_LIFT&&!skip.dock);
             }
             game_step(&g,0);
         }
-        assert(g.state==BRIEF&&!g.stage);
+        assert(g.state==SCHOOL&&!g.stage);
     }
     puts("21-second opening and both skip buttons passed on PAL and NTSC");
+}
+static void hold(Game *g,u8 pad,int ticks){
+    while(ticks-->0)game_step(g,pad);
+}
+static void training(void){
+    for(int hz=50;hz<=60;hz+=10)for(int mode=0;mode<MODES;mode++){
+        Game g;
+        game_init(&g);g.mode=mode;g.hz=hz;
+        g.best[mode]=12345;g.mix=2;
+        press(&g,START);hold(&g,A,3*hz);
+        assert(g.state==SCHOOL&&g.lesson==TRY_LIFT&&!g.dock&&!g.taught);
+        skip(&g,1);
+        hold(&g,mode==CADET?UP:A,hz);
+        assert(g.lesson==TRY_HOVER);
+        int y=g.y;
+        skip(&g,45*hz);assert(g.y==y&&g.lesson==TRY_HOVER);
+        hold(&g,B,hz);assert(g.lesson==TRY_BANK&&!g.vy);
+        hold(&g,RIGHT,hz);assert(g.lesson==TRY_LEVEL&&g.angle==24);
+        skip(&g,hz);assert(g.lesson==TRY_CRUISE&&!g.angle);
+        int x=g.x;
+        hold(&g,RIGHT,hz);hold(&g,B,hz);assert(g.x==x);
+        hold(&g,B|RIGHT,hz);
+        assert(g.lesson==TRY_CRUISE&&g.angle==10&&g.vx==305&&!g.vy);
+        hold(&g,DOWN,hz);assert(!g.controls_open&&g.lesson==TRY_CRUISE);
+        Game saved=g;
+        hold(&g,START,hz);assert(g.controls_open&&!g.cursor);
+        hold(&g,RIGHT,45*hz);
+        assert(g.controls_open&&g.frame==saved.frame&&g.age==saved.age);
+        game_step(&g,START);
+        assert(!g.controls_open&&g.lesson==TRY_CRUISE&&g.state==SCHOOL);
+        assert(g.x==saved.x&&g.y==saved.y&&g.angle==saved.angle&&g.vx==saved.vx&&g.vy==saved.vy);
+        y=g.y;hold(&g,B|RIGHT,4*hz);assert(g.lesson==TRY_BRAKE&&g.y==y);
+        hold(&g,B,hz);assert(g.lesson==TRY_LAND&&!g.vx&&!g.angle);
+        hold(&g,C|RIGHT,hz);assert(g.y==y);
+        hold(&g,C,5*hz);
+        assert(g.lesson==CLEARED&&g.dock==1&&!g.score&&!g.crew&&!g.aboard);
+        assert(g.taught&&g.state==SCHOOL&&!g.crashes&&!g.lights&&!g.clock);
+        press(&g,A);assert(g.lesson==TRY_LIFT&&!g.dock);
+        press(&g,START);press(&g,DOWN);press(&g,START);
+        assert(g.state==BRIEF&&!g.dock&&!g.stage&&g.fuel==max_fuel(&g));
+        assert(g.best[mode]==12345&&g.mode==mode&&g.mix==2);
+        press(&g,START);press(&g,START);press(&g,START);
+        assert(g.state==PAUSE);press(&g,UP);press(&g,START);
+        assert(g.state==TITLE);press(&g,START);press(&g,START);
+        assert(g.state==BRIEF);
+        game_init(&g);g.hz=hz;press(&g,DOWN);press(&g,START);
+        press(&g,C);assert(g.state==SCHOOL&&g.from_guide);
+        press(&g,START);assert(g.controls_open);
+        press(&g,DOWN);press(&g,B);assert(g.state==SCHOOL&&!g.controls_open&&g.from_guide);
+        press(&g,START);assert(!g.cursor);press(&g,DOWN);press(&g,A);assert(g.state==HELP);press(&g,B);assert(g.state==TITLE);
+    }
+    puts("Flight school exercises, held skip, unlimited reading time, skip and replay passed");
 }
 static void reading_time(void){
     for(int hz=50;hz<=60;hz+=10){
@@ -450,7 +507,7 @@ int main(void){
     secrets();
     menu_test();
     reading_time();
-    opening();
+    opening();training();
     preset();beat_the_pour(0);beat_the_pour(1);
     Game g;
     flight_test();approaches();furnace();

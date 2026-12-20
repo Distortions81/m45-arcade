@@ -166,7 +166,9 @@ static void contact(Game *g){
         }else if(dx+dy<18){lost(g,FALL);return;}
     }
 }
-static void flight(Game *g,int pad){
+/* The trainer shares the flight controls, including the real hover angle,
+   braking distance and pad capture. Collisions and scoring belong to play. */
+static void move_ship(Game *g,int pad){
     const Map *m=maps+g->stage;
     int dx=!!(pad&RIGHT)-!!(pad&LEFT);
     g->angle=toward(g->angle,dx*24,dx?1:2);
@@ -211,6 +213,10 @@ static void flight(Game *g,int pad){
     }
     g->vx=clamp(g->vx,-740,740);g->vy=clamp(g->vy,-610,720);
     g->x+=g->vx;g->y+=g->vy;
+}
+static void flight(Game *g,int pad){
+    const Map *m=maps+g->stage;
+    move_ship(g,pad);
     if(!g->fuel&&g->vy>=700){lost(g,EMPTY);return;}
     contact(g);
     if(g->state==FLIGHT && !(g->lights&(1<<g->stage)) &&
@@ -222,6 +228,73 @@ static void flight(Game *g,int pad){
 static void launch(Game *g){
     g->vy=-222;g->y-=256;g->dock=3;
     change(g,FLIGHT);cue(g,LIFT);
+}
+static void school(Game *g,int from_guide){
+    g->from_guide=from_guide;g->controls_open=0;
+    g->stage=0;g->lesson=TRY_LIFT;
+    park(g,0);
+    change(g,SCHOOL);cue(g,INCOMING);
+}
+static void next_lesson(Game *g){
+    g->lesson++;g->age=0;g->burn=0;
+    cue(g,g->lesson==CLEARED?VICTORY:CHIME);
+}
+static void leave_school(Game *g){
+    g->controls_open=0;
+    g->taught=1;
+    if(g->from_guide){change(g,HELP);cue(g,SELECT);}
+    else sector(g);
+}
+static void train(Game *g,u8 pad,int edge){
+    if(edge&START){leave_school(g);return;}
+    /* Freeze between actions. Holding the key used to skip the intro
+       cannot launch the ship. Only the requested move uses flight time. */
+    const Pad *goal=&maps[0].pads[1];
+    g->fuel=max_fuel(g);g->burn=0;
+    switch(g->lesson){
+    case TRY_LIFT:
+        if(g->dock==0){
+            if(!(edge&(A|UP)))break;
+            launch(g);change(g,SCHOOL);
+        }else if(pad==A||pad==UP)move_ship(g,pad);
+        if((g->y>>8)<=130)next_lesson(g);
+        break;
+    case TRY_HOVER:
+        if(pad!=B)break;
+        move_ship(g,pad);
+        if(!g->vy)next_lesson(g);
+        break;
+    case TRY_BANK:
+    case TRY_LEVEL:
+        /* Ground school holds altitude here so the player can watch the
+           nose turn and spring upright with no engine or crash risk. */
+        if(pad!=RIGHT&&pad!=0)break;
+        g->angle=toward(g->angle,pad?24:0,pad?1:2);
+        if((g->lesson==TRY_BANK&&g->angle>=10)||
+           (g->lesson==TRY_LEVEL&&!g->angle))next_lesson(g);
+        break;
+    case TRY_CRUISE:
+        if(pad!=(B|RIGHT))break;
+        move_ship(g,pad);
+        if((g->x>>8)>=goal->x-11)next_lesson(g);
+        break;
+    case TRY_BRAKE:
+        if(pad!=B)break;
+        move_ship(g,pad);
+        if(!g->vx)next_lesson(g);
+        break;
+    case TRY_LAND:
+        if(pad!=C)break;
+        move_ship(g,pad);
+        if((g->y>>8)+10>=goal->y){
+            park(g,1);change(g,SCHOOL);next_lesson(g);
+            g->taught=1;
+        }
+        break;
+    case CLEARED:
+        if(edge&A)school(g,g->from_guide);
+        break;
+    }
 }
 static void finish(Game *g){
     int n=occupants(g);
@@ -397,6 +470,20 @@ static void talk(Game *g,int *edge){
 void game_step(Game *g,u8 pad){
     int edge=pad&~g->previous;
     g->previous=pad;g->sound=0;g->chirp=0;
+    /* Keep the lesson and all motion frozen while reading the controls. */
+    if(g->state==SCHOOL&&g->lesson!=CLEARED&&(g->controls_open||(edge&START))){
+        if(!g->controls_open){
+            g->controls_open=1;g->cursor=0;cue(g,SELECT);
+        }else if(edge&B){
+            g->controls_open=0;cue(g,SELECT);
+        }else if(edge&(UP|DOWN)){
+            g->cursor^=1;cue(g,SELECT);
+        }else if(edge&(START|A)){
+            if(g->cursor)leave_school(g);
+            else {g->controls_open=0;cue(g,SELECT);}
+        }
+        return;
+    }
     if(g->state!=PAUSE)g->frame++;
     if(g->notice)g->notice--;
     if(g->age<60000)g->age++;
@@ -482,8 +569,10 @@ void game_step(Game *g,u8 pad){
         if(edge&(A|B|START))menu(g);
         break;
     case CHECK:if(edge&(B|START))menu(g);break;
+    case SCHOOL:train(g,pad,edge);break;
     case HELP:
         if(edge&START)begin(g,0);
+        else if(edge&C)school(g,1);
         else if(edge&(LEFT|RIGHT|UP|DOWN|A)){g->guide^=1;cue(g,SELECT);}
         else if(edge)menu(g);
         break;
@@ -534,7 +623,10 @@ void game_step(Game *g,u8 pad){
         if(edge&C)g->mute^=1;
         break;
     case INTRO:
-        if(g->age>=INTRO_PAGE_SECONDS*INTRO_PAGES*g->hz||(edge&(A|START)))sector(g);
+        if(g->age>=INTRO_PAGE_SECONDS*INTRO_PAGES*g->hz||(edge&(A|START))){
+            if(!g->demo&&!g->taught)school(g,0);
+            else sector(g);
+        }
         break;
     case BRIEF:
         hazards(g);
@@ -573,12 +665,15 @@ void game_step(Game *g,u8 pad){
         }
         break;}
     case PAUSE:
-        if(g->book){
+        if(g->controls_open){
+            if(edge&(C|B|START))g->controls_open=0;
+        }else if(g->book){
             if(edge&(B|START)){g->book=0;break;}
             if(edge&LEFT)g->page=(g->page+7)&7;
             if(edge&RIGHT)g->page=(g->page+1)&7;
             if((edge&(LEFT|RIGHT|A|C))&&(g->lights&(1<<g->page)))cue(g,CHIME);
-        }else if(edge&B)change(g,g->resume);
+        }else if(edge&C)g->controls_open=1;
+        else if(edge&B)change(g,g->resume);
         else if(edge&(UP|DOWN)){
             g->cursor=(g->cursor+(edge&DOWN?1:3))%4;
         }else if(g->cursor==2&&(edge&(LEFT|RIGHT))){

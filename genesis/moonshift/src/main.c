@@ -37,7 +37,7 @@ static void screen(int id){
     addr(0xe000);stream(ptr,1792);ptr+=1792;
     addr(PLANE);stream(ptr,1792);ptr+=1792;
     addr(32*SHARED);stream(ptr+1,*ptr);
-    if(id<=SC_ZONE7||id==SC_INTRO){
+    if(id<=SC_ZONE7||id==SC_INTRO||id==SC_SCHOOL){
         addr(32*LARK0);
         stream(art+(g.cab?CAB_DATA:16*LARK0),7*9*16);
     }
@@ -282,7 +282,7 @@ static void instruments(void){
     else if(g.state==REPORT)center(info,40,g.demo?"TRANSFER COMPLETE":g.age<walk_frames(&g)?"PASSENGERS LEAVING":g.practice?"START   /   STATION LIST":"START   /   NEXT VALLEY",3);
     else if(g.state==BASE)center(info,40,g.demo?"LARK 03   /   HOME PAD":g.aboard==3?"START   /   DEPART":"UP / DOWN    START   SELECT",3);
     else if(g.state==LOST)center(info,40,"UP / DOWN    START   SELECT",3);
-    else if(g.state==PAUSE)center(info,40,g.book?"<  STARS  >   C LISTEN   B BACK":g.cursor==2?"LEFT QUIETER   RIGHT LOUDER   B BACK":"START  SELECT      B  RESUME",3);
+    else if(g.state==PAUSE)center(info,40,g.controls_open?"B OR C   BACK TO PAUSE":g.book?"<  STARS  >   C LISTEN   B BACK":g.cursor==2?"L/R VOLUME   C CONTROLS   B RESUME":"START SELECT   C CONTROLS   B RESUME",3);
 }
 static void card_face(int smile){
     for(int x=0;x<5;x++)for(int y=0;y<5;y++)
@@ -302,7 +302,7 @@ static const char *const crew_roles[]={"CAFE COOK","BARISTA","ICE SCOUT","SURVEY
             "GEOLOGIST","TECHNICIAN","MACHINIST","RIGGER","DIVER","DIVER",
             "SMELTER","CASTER","BUILDER","WELDER","SHIFT LEAD","TIMEKEEPER"};
 static void message(void){
-    int id=has_card()?g.state+256*g.cursor+1024*g.mix+(g.mute?32:0)+(g.book?64+g.page:0):0;
+    int id=has_card()?g.state+256*g.cursor+1024*g.mix+8192*g.controls_open+(g.mute?32:0)+(g.book?64+g.page:0):0;
     static int last_letters;
     card_dirty=id!=last_card||(id&&last_letters!=g.letters);
     last_letters=g.letters;last_card=id;
@@ -325,7 +325,12 @@ static void message(void){
           "UNDER DRILL. UP PAST VENT.","FLY LOW AFTER THE POUR.","WAIT FOR THE ROCK TO FALL.","FIRST PICKUP STARTS EVAC."};
         text(card[1],10,"MICA /",2);text(card[1],17,sectors[g.stage],2);transmit(card[3],3);text(card[5],10,advice[g.stage],3);
     }else if(g.state==PAUSE){
-        if(g.book){
+        if(g.controls_open){
+            text(card[1],10,"A OR UP     LIFT",2);
+            text(card[3],10,"LEFT/RIGHT  BANK",3);
+            text(card[5],10,"B HOVER   B + L/R CRUISE",2);
+            text(card[7],10,"HOLD C      LAND ON PAD",3);
+        }else if(g.book){
             static const char *const lines[]={
                 "ONE CUP ON THE SILL.","STEAM WRITES ON THE GLASS.",
                 "THE FOREST KNOCKS TWICE.","THE FACTORY STOPS TO HEAR.",
@@ -738,6 +743,52 @@ static void ending(void){
         if(delta>=0)sprite(32+16*i,124+(delta<15?delta-15:0),2,2,TILE(2,(i&1?MATE0:CREW0)+((t+7*i)&16?0:CREW1-CREW0)));
     }
 }
+static void flight_school(void){
+    static const struct {const char *action,*why,*pad,*cue;} steps[]={
+        {"HOLD A TO LIFT OFF.","TRAINING PAUSES EACH STEP.","A OR UP","A OR UP   LIFT"},
+        {"SWITCH TO B AND HOLD.","B STOPS YOU IN MIDAIR.","B","HOLD B   HOVER"},
+        {"LET GO OF B. HOLD RIGHT.","WATCH THE NOSE TILT.","RIGHT","RIGHT   BANK"},
+        {"NOW LET GO OF RIGHT.","THE SHIP LEVELS ITSELF.","RELEASE","RELEASE RIGHT   LEVEL"},
+        {"HOLD B AND RIGHT TOGETHER.","B HOLDS THE TILT AND HEIGHT.","B + RIGHT","B + RIGHT   CRUISE"},
+        {"RELEASE RIGHT. HOLD B.","BRAKE OVER THE GOLD PAD.","B","HOLD B   BRAKE"},
+        {"SWITCH TO C AND HOLD.","C CENTERS YOU AS YOU LAND.","C","HOLD C   LAND"},
+        {"NICE LANDING. YOU ARE READY.","B + LEFT OR RIGHT TO CRUISE.","B + L/R","B + LEFT OR RIGHT   CRUISE"}
+    };
+    int n=g.lesson,done=n==CLEARED;
+    int x=g.x>>8,y=g.y>>8;
+    blank(card[0]);blank(card[1]);blank(card[2]);
+    text(hud,9,"MICA / FLIGHT SCHOOL",2);
+    if(done)text(hud,33,"PASS",2);
+    else {num(hud,33,n+1,1,2);text(hud,34,"/7",2);}
+    int held=n==TRY_LIFT&&!g.dock&&(g.previous&(A|UP));
+    text(card[0],9,held?"LET GO. THEN HOLD A TO LIFT.":steps[n].action,3);
+    text(card[1],9,steps[n].why,3);
+    radio(20,9,done);
+    center(info,40,steps[n].cue,2);
+    if(done)center(card[2],40,g.from_guide?"A AGAIN     START GUIDE":"A AGAIN     START FLY",3);
+    else center(card[2],40,"START   PAUSE / CONTROLS",3);
+    pilot(x,y,g.angle,g.burn);
+    /* Keep the cue in sight as the ship moves across the practice bay. */
+    const char *key=steps[n].pad;
+    if(n==TRY_LIFT)key="A";
+    if(n==TRY_CRUISE)key="B >";
+    if(n==TRY_BANK)key=">";
+    if(!done){
+        int len=0;while(key[len])len++;
+        for(int i=0;i<len;i++)
+            sprite(x-4*len+8*i,y-25,1,1,TILE(2,TYPE+key[i]-32));
+    }
+    if(n==TRY_CRUISE){
+        for(int j=0;j<3;j++){
+            int a=x+29+22*j+((g.frame>>2)&7);
+            if(a<237)sprite(a-8,y-8,2,2,TILE((g.frame/12)%3==j?3:2,TURN)|0x800);
+        }
+    }
+    if(n>=TRY_BRAKE){
+        for(int j=-1;j<=1;j+=2)
+            sprite(236+j*18,152,1,1,TILE(2,done?SOFT:n==TRY_LAND?LOCK1:LOCK0)|(j>0?0x800:0));
+    }else sprite(232,134+(wave(g.frame>>1)>>3),2,2,TILE(2,MARK1));
+}
 static void menu(int scene){
     blank(hud);blank(info);
     switch(scene){
@@ -800,6 +851,17 @@ static void menu(int scene){
         else if(g.lights==255)center(info,40,"BORROWED STARS   /   TRACK 13",2);
         else {text(info,12,"STARS FOUND",3);num(info,25,stars(&g),1,2);text(info,26,"/8",2);}
         break;
+    case SC_GUIDE:
+        if(g.state==SCHOOL){
+            for(int i=0;i<7;i++)blank(card[i]);
+            center(card[0],40,"TRAINING PAUSED",2);
+            text(card[2],14,"RESUME",g.cursor?3:2);
+            text(card[4],14,g.from_guide?"BACK TO GUIDE":"SKIP TRAINING",g.cursor?2:3);
+            text(card[2+2*g.cursor],12,">",2);
+            center(info,40,"START SELECT     B RESUME",3);
+        }
+        break;
+    case SC_SCHOOL:flight_school();break;
     case SC_INTRO:intro();break;
     case SC_LAUNCH:evacuation();break;
     case SC_HOME:ending();break;
@@ -813,6 +875,7 @@ static int scene_for_game(void){
     case CALLS:return SC_CALLS;
     case MUSEUM:return SC_ARCHIVE0+g.art;
     case CHECK:return SC_CHECK;
+    case SCHOOL:return g.controls_open?SC_GUIDE:SC_SCHOOL;
     case INTRO:return SC_INTRO;
     case ESCAPE:return SC_LAUNCH;
     case ENDING:return SC_HOME;
@@ -824,7 +887,7 @@ static int music(void){
     switch(g.state){
     case JUKE:return g.track;
     case CALLS:return 9;
-    case INTRO:return 9;
+    case SCHOOL:case INTRO:return 9;
     case ESCAPE:return 10;
     case ENDING:return 11;
     case CREDITS:return g.lights==255?12:11;
@@ -947,6 +1010,19 @@ static void paint(int scene,int loading){
             addr(MAP(10,3));stream(hud+3,34);
             addr(MAP(22,3));stream(info+3,34);
             break;
+        case SC_GUIDE:
+            if(g.state==SCHOOL){
+                if(loading){row(25,info);row(26,hud);}
+                for(int j=0;j<7;j++){
+                    addr(MAP(16+j,2));stream(card[j]+2,36);
+                }
+            }
+            break;
+        case SC_SCHOOL:
+            addr(MAP(1,9));stream(hud+9,29);
+            addr(MAP(3,9));stream(card[0]+9,29);
+            addr(MAP(5,9));stream(card[1]+9,29);
+            row(23,info);row(25,card[2]);break;
         case SC_INTRO:
             row(21,hud);row(23,info);row(25,card[0]);
             if(g.age==INTRO_HINT_SECONDS*g.hz){
@@ -975,7 +1051,7 @@ static void fade_step(int scene,int level){
     if(!buffered)buffered=pad&~g.previous;
 }
 static int cinematic(int scene){
-    return scene<=SC_ZONE7||scene==SC_INTRO||scene==SC_HOME||scene==SC_LAUNCH||scene==SC_THANKS;
+    return scene<=SC_ZONE7||scene==SC_SCHOOL||scene==SC_INTRO||scene==SC_HOME||scene==SC_LAUNCH||scene==SC_THANKS;
 }
 int main(void){
     init();game_init(&g);

@@ -58,13 +58,5 @@
     Enter the same code again to bring the Lark back.
 
 
-    BLASTEM KEYBOARD
-
-    Genesis     A       B       C       START
-    Keyboard    A       S       D       ENTER
-
-    Use the arrow keys for directions. To call the cab,
-    hold the down arrow and tap D, A, S.
-
     There is one more code. Bring all eight notes home
     and keep a pencil handy for the credits.

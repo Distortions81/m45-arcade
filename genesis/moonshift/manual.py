@@ -144,7 +144,7 @@ line(41,628,571,628,mid,1.5)
 text(41,654,'FIRST FLIGHT',11,'mb',cyan)
 lines(41,678,[
     'Choose Cadet with Left, then press Start. Each caption lasts seven seconds.',
-    'A or Start skips the opening. The reminder appears after four seconds.',
+    'Start pauses training. Pick Resume or Skip Training. Guide + C replays it.',
     'Lift with A, hold B with Right to cruise, then let go of Right and hold C',
     'above a gold pad. Return to the blue H with at least one passenger.'],12,17,white,530)
 text(41,761,'FIELD GUIDE     /     1 PLAYER     /     3 BUTTONS',10,'mb',gold)
@@ -153,7 +153,7 @@ pdf.showPage()
 # Flying
 frame(2,'PILOT TRAINING')
 h1(89,'Fly the Lark')
-text(41,114,'BLASTEM    /    A   LIFT     S   HOVER     D   LAND     ARROWS   STEER     ENTER   START',9.8,'mb',teal,limit=530)
+text(41,114,'CONTROLS    /    START IN TRAINING     /     START THEN C ON THE PAD OR IN FLIGHT',9.8,'mb',teal,limit=530)
 rect(40,138,532,107,ink)
 for i,(im,cap) in enumerate([('LARK0','01   LIFT'),('LARK3','02   TILT'),('LARK1','03   BRAKE'),('LARK0','04   SET DOWN')]):
     x=40+i*133
@@ -165,9 +165,9 @@ for i,(im,cap) in enumerate([('LARK0','01   LIFT'),('LARK3','02   TILT'),('LARK1
 for i,(button,heading,desc) in enumerate([
     ('A / UP','Main engine','Press to launch. Hold to keep climbing.'),
     ('L / R','Bank','Tilt the nose. Release to return upright.'),
-    ('B','Hover','Brake on both axes. Hold Left or Right to cruise.'),
+    ('B','Hover','B brakes. Hold B + Left or Right to keep tilt and height.'),
     ('C','Land','Release the D-pad. Hold C through touchdown.'),
-    ('START','Pause','Select Music. Left turns it down, Right turns it up.')]):
+    ('START','Pause','C shows controls. B goes back. B again resumes.')]):
     y=283+35*i
     tag(40,y,button,55)
     text(110,y,heading,12,'b',teal)
@@ -180,7 +180,7 @@ lines(40,500,[
     'During evacuation, the countdown replaces your score in flight.',
     'Watch for song and fuel notices below. A red fuel gauge means land to refuel.'],11.8,17,ink,532)
 for i,(sig,tip) in enumerate([('B BRAKE','Bleed off speed and let the cabin swing upright.'),
-                             ('C LAND','Release the arrows. Hold C to settle onto the pad.'),
+                             ('C LAND','Release the D-pad. Hold C to settle onto the pad.'),
                              ('BRACKETS','Keep holding. Gold glints signal a soft approach.')]):
     y=597+i*28
     text(40,y,sig,11,'mb',red if i==0 else teal)

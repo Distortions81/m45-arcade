@@ -17,11 +17,11 @@ The last train never came. Fly Lark 03 through eight lunar valleys, pick up the 
 
 ## Play
 
-Open a ROM in [BlastEm](https://www.retrodev.com/blastem/) or copy it to a compatible flash cartridge. In Starbreak and Ionwake, press **Start** to play, **A** for the guide, **B** for a demo or **Down** for the cartridge check. In BlastEm the default keys are Enter, A, S and the down arrow.
+Open a ROM in [BlastEm](https://www.retrodev.com/blastem/) or copy it to a compatible flash cartridge. In Starbreak and Ionwake, press **Start** to play, **A** for the guide, **B** for a demo or **Down** for the cartridge check.
 
 - **Starbreak** · Move with Left and Right. Launch with A. Hold B to catch the ball, tap Up or Down to adjust the angle and release B to fire.
 - **Ionwake** · Move with the D-pad. Hold A for fast flight or B for focused fire. Tap C when the meter turns gold to release a pulse. Each rescued crew joins the final flyover.
-- **Moonshift** · Hold A to lift. Hold B with Left or Right to cruise, release the direction to brake, then hold C over the pad to land. Press B on Start Game to watch the demo. In BlastEm, A, S and D map to the three pad buttons.
+- **Moonshift** · Press **Start** in Flight School to pause and see the controls. On the pad or in flight, press **Start** then **C**. Hold A to lift. Hold B with Left or Right to cruise, release the direction to brake, then hold C over the pad to land. Press B on Start Game to watch the demo.
 
 [Starbreak and Ionwake downloads and checksums](https://github.com/Distortions81/m45-arcade/releases/tag/v1.0.0) include standalone source bundles, both EPROM byte orders, gameplay recordings and print files. Use the ordinary ROMs above for emulation.
 

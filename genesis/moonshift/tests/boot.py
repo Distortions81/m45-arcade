@@ -76,6 +76,9 @@ def test(temp):
                 print(label,'at frame',count,flush=True)
                 return im
             intro=press('Return',4,26,'intro')
+            press('Return',4,26,'school')
+            press('Return',4,26,'training-pause')
+            press('Down',3,5,'skip-training')
             brief=press('Return',4,26,'brief')
             press('Return',3,5,'read')
             dock=press('Return',3,5,'dock')

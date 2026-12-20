@@ -153,7 +153,26 @@ static void check_opening(void){
             assert((memcmp(hint,card[1],sizeof hint)==0)==(t>=4*hz));
             game_step(&g,0);
         }
-        assert(g.state==BRIEF);
+        assert(g.state==(demo?BRIEF:SCHOOL));
+        if(!demo){
+            static const u8 inputs[]={A,B,RIGHT,0,B|RIGHT,B,C};
+            for(int n=0;n<CLEARED;n++){
+                assert(g.lesson==n);
+                game_step(&g,START);render();assert(scene_for_game()==SC_GUIDE);
+                game_step(&g,0);game_step(&g,START);render();
+                assert(g.lesson==n&&scene_for_game()==SC_SCHOOL);
+                for(int i=0;i<5*hz&&g.lesson==n;i++){
+                    render();
+                    assert(scene_for_game()==SC_SCHOOL);
+                    if(n==TRY_CRUISE){
+                        const char *cue="B + RIGHT   CRUISE";
+                        for(int j=0;cue[j];j++)assert((info[11+j]&2047)==TYPE+cue[j]-32);
+                    }
+                    game_step(&g,inputs[n]);
+                }
+            }
+            render();assert(g.lesson==CLEARED);
+        }
     }
     puts("Seven seconds per caption, four-second prompt delay and demo exit hints passed");
 }

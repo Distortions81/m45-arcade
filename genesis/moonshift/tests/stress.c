@@ -12,7 +12,7 @@ int main(void){
     int crashes=0,impacts[10]={0},landings=0;
     for(int i=0;i<2500000;i++){
         if(i%1000==0||g.state==TITLE||g.state==LOST||g.state==REPORT){
-            game_init(&g);g.mode=random16()%MODES;
+            game_init(&g);g.taught=1;g.mode=random16()%MODES;
             game_step(&g,START);game_step(&g,0);g.stage=random16()%8;
             game_step(&g,START);game_step(&g,0);game_step(&g,START);game_step(&g,0);game_step(&g,A);key=0;
         }
