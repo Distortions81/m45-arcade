@@ -6,7 +6,7 @@
 
 **The last train never came.** The rail bridge has collapsed into Shackleton Rift, and sixteen people are waiting for a ride home. You fly Lark 03, a ferry with two seats. Mica talks you through the first crossing. The next seven valleys are yours.
 
-**[Build and play Moonshift](#build-and-play-moonshift)** · [Flight controls](genesis/moonshift/#first-flight) · [Music](genesis/moonshift/MUSIC.md) · [Unofficial lyrics](genesis/moonshift/lyrics/) · [Test results](genesis/moonshift/TESTS.md)
+**[Download Moonshift ROM](https://github.com/Distortions81/m45-arcade/releases/download/v1.2.2/moonshift.bin)** · [Field guide](https://github.com/Distortions81/m45-arcade/releases/download/v1.2.2/Moonshift-Field-Guide.pdf) · [Build from source](#build-and-play-moonshift) · [Flight controls](genesis/moonshift/#first-flight) · [Music](genesis/moonshift/MUSIC.md) · [Unofficial lyrics](genesis/moonshift/lyrics/) · [Test results](genesis/moonshift/TESTS.md)
 
 | First Light · The crossing | Nell · First passenger |
 | --- | --- |
@@ -42,7 +42,9 @@ Open a ROM in [BlastEm](https://www.retrodev.com/blastem/) or copy it to a compa
 
 ## Build and play Moonshift
 
-Moonshift is available as a **1 MiB playtest built from source**. The commands below build the game, run its controller and rendering tests, then launch it in BlastEm.
+For an emulator or flash cartridge, download **moonshift.bin** (1 MiB) from [Moonshift v1.2.2](https://github.com/Distortions81/m45-arcade/releases/tag/v1.2.2). The release also includes the source bundle, EPROM images, labels and checksums.
+
+The commands below build the game, run its controller and rendering tests, then launch it in BlastEm.
 
 The game code is freestanding C and Motorola 68000 assembly. Python and Pillow draw the original pixel art, then pack tiles and palettes into each ROM. The FM sequences and PSG cues are in each game's `src/audio.c`. No commercial ROMs or SDKs are required.
 
@@ -56,7 +58,7 @@ make -C genesis/moonshift playrom test rendercheck
 genesis/tools/blastem64-1.0.0/blastem genesis/moonshift/build/moonshift-playtest.bin
 ```
 
-To play on a compatible flash cartridge, copy `genesis/moonshift/build/moonshift-playtest.bin` to the cartridge. The current playtest was verified in emulators. Choose **Test** on the title screen and look for **2998 / PASS**.
+To play on a compatible flash cartridge, copy `genesis/moonshift/build/moonshift-playtest.bin` to the cartridge. The released ROM was verified in emulators. Choose **Test** on the title screen and look for **2998 / PASS**.
 
 ### Build Starbreak and Ionwake
 
